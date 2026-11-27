@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { toast, Toaster } from "react-hot-toast";
 import {
     IconMail,
     IconPhone,
@@ -12,14 +12,12 @@ import {
     IconCheck,
     IconLoader2,
     IconMessageCircle,
-    IconArrowRight,
     IconBrandWhatsapp,
     IconChevronDown,
     IconSearch,
     IconBriefcase,
     IconWorld,
     IconX,
-    IconSparkles,
     IconHeadset,
     IconShieldCheck,
     IconUser,
@@ -79,12 +77,7 @@ function getServiceId(service) {
     return service?._id || service?.id || service?.slug || getServiceName(service);
 }
 
-function InputGroup({
-    icon: Icon,
-    label,
-    required = false,
-    children,
-}) {
+function InputGroup({ icon: Icon, label, required = false, children }) {
     return (
         <div className="min-w-0">
             <label className="mb-1.5 block text-[11px] font-semibold text-[#D7CEC5]">
@@ -192,7 +185,7 @@ function ServiceDropdown({ services, value, onChange, disabled }) {
             </button>
 
             {open && (
-                <div className="absolute left-[-42px] right-0 top-[calc(100%+8px)] z-50 w-[calc(100%+42px)] overflow-hidden rounded-xl border border-[#51443A] bg-[#292725] shadow-[0_18px_45px_rgba(0,0,0,0.45)]">
+                <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 w-full min-w-[190px] overflow-hidden rounded-xl border border-[#51443A] bg-[#292725] shadow-[0_18px_45px_rgba(0,0,0,0.45)]">
                     <div className="border-b border-white/10 bg-[#211F1D] p-2.5">
                         <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3">
                             <IconSearch size={16} className="shrink-0 text-[#FF9A50]" />
@@ -236,7 +229,9 @@ function ServiceDropdown({ services, value, onChange, disabled }) {
                                             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FF7A18]/10 text-[#FFAD72]">
                                                 <IconBriefcase size={14} />
                                             </span>
-                                            <span className="truncate">{getServiceName(service)}</span>
+                                            <span className="truncate">
+                                                {getServiceName(service)}
+                                            </span>
                                         </span>
                                         {active && <IconCheck size={16} />}
                                     </button>
@@ -260,12 +255,7 @@ function ServiceDropdown({ services, value, onChange, disabled }) {
     );
 }
 
-function PhoneField({
-    value,
-    countryCode,
-    onChange,
-    onCountryChange,
-}) {
+function PhoneField({ value, countryCode, onChange, onCountryChange }) {
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState("");
     const wrapperRef = useRef(null);
@@ -323,7 +313,7 @@ function PhoneField({
                 </button>
 
                 {open && (
-                    <div className="absolute left-0 top-[calc(100%+8px)] z-[60] w-[245px] overflow-hidden rounded-xl border border-[#51443A] bg-[#292725] shadow-[0_18px_45px_rgba(0,0,0,0.45)]">
+                    <div className="absolute left-0 top-[calc(100%+8px)] z-[60] w-[245px] max-w-[calc(100vw-40px)] overflow-hidden rounded-xl border border-[#51443A] bg-[#292725] shadow-[0_18px_45px_rgba(0,0,0,0.45)]">
                         <div className="border-b border-white/10 bg-[#211F1D] p-2">
                             <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5">
                                 <IconSearch size={15} className="text-[#FF9A50]" />
@@ -354,8 +344,12 @@ function PhoneField({
                                     }`}
                                 >
                                     <span className="text-[17px]">{country.flag}</span>
-                                    <span className="min-w-0 flex-1 truncate">{country.name}</span>
-                                    <span className="text-[11px] text-[#A69B90]">{country.code}</span>
+                                    <span className="min-w-0 flex-1 truncate">
+                                        {country.name}
+                                    </span>
+                                    <span className="text-[11px] text-[#A69B90]">
+                                        {country.code}
+                                    </span>
                                 </button>
                             ))}
                         </div>
@@ -369,7 +363,9 @@ function PhoneField({
                 pattern="[0-9]*"
                 value={value}
                 onChange={(event) => {
-                    const digits = event.target.value.replace(/\D/g, "").slice(0, selectedCountry.max);
+                    const digits = event.target.value
+                        .replace(/\D/g, "")
+                        .slice(0, selectedCountry.max);
                     onChange(digits);
                 }}
                 placeholder={`${selectedCountry.max} digit number`}
@@ -389,7 +385,6 @@ export default function ContactPage() {
     const [loading, setLoading] = useState(true);
     const [servicesError, setServicesError] = useState(false);
     const [submitting, setSubmitting] = useState(false);
-    const [notice, setNotice] = useState({ type: "", message: "" });
 
     useEffect(() => {
         let active = true;
@@ -432,7 +427,11 @@ export default function ContactPage() {
                     list
                         .filter((item) => item?.status !== false)
                         .filter((item) => getServiceName(item))
-                        .sort((a, b) => Number(a?.sortOrder || 0) - Number(b?.sortOrder || 0))
+                        .sort(
+                            (a, b) =>
+                                Number(a?.sortOrder || 0) -
+                                Number(b?.sortOrder || 0)
+                        )
                 );
 
                 setServicesError(false);
@@ -452,8 +451,14 @@ export default function ContactPage() {
     }, []);
 
     const siteName = settings?.siteName || "GlobalTechNext";
-    const email = settings?.email || settings?.contactEmail || "info@globaltechnext.com";
-    const phone = settings?.phone || settings?.contactNumber || "+91 9555787844";
+    const email =
+        settings?.email ||
+        settings?.contactEmail ||
+        "info@globaltechnext.com";
+    const phone =
+        settings?.phone ||
+        settings?.contactNumber ||
+        "+91 9555787844";
     const alternatePhone = settings?.alternatePhone || "";
 
     const address = [
@@ -462,7 +467,9 @@ export default function ContactPage() {
         settings?.state,
         settings?.postalCode,
         settings?.country,
-    ].filter(Boolean).join(", ");
+    ]
+        .filter(Boolean)
+        .join(", ");
 
     const whatsappNumber = (
         settings?.whatsapp ||
@@ -473,16 +480,12 @@ export default function ContactPage() {
     const website = settings?.website || settings?.websiteUrl || "";
 
     const selectedCountry =
-        countries.find((country) => country.code === form.countryCode) || countries[0];
+        countries.find((country) => country.code === form.countryCode) ||
+        countries[0];
 
     const handleChange = (event) => {
         const { name, value } = event.target;
-
         setForm((previous) => ({ ...previous, [name]: value }));
-
-        if (notice.message) {
-            setNotice({ type: "", message: "" });
-        }
     };
 
     const handleCountryChange = (country) => {
@@ -491,34 +494,30 @@ export default function ContactPage() {
             countryCode: country.code,
             phone: previous.phone.slice(0, country.max),
         }));
-
-        setNotice({ type: "", message: "" });
     };
 
     const handleSubmit = async (event) => {
         event.preventDefault();
 
-        if (form.phone.length < selectedCountry.min || form.phone.length > selectedCountry.max) {
-            setNotice({
-                type: "error",
-                message: `Please enter a valid ${selectedCountry.name} phone number (${selectedCountry.min === selectedCountry.max ? selectedCountry.max : `${selectedCountry.min}-${selectedCountry.max}`} digits).`,
-            });
+        if (submitting) return;
+
+        if (
+            form.phone.length < selectedCountry.min ||
+            form.phone.length > selectedCountry.max
+        ) {
+            toast.error(
+                `Please enter a valid ${selectedCountry.name} phone number (${selectedCountry.min === selectedCountry.max ? selectedCountry.max : `${selectedCountry.min}-${selectedCountry.max}`} digits).`
+            );
             return;
         }
 
         if (form.message.trim().length < 10) {
-            setNotice({
-                type: "error",
-                message: "Please enter at least 10 characters in project details.",
-            });
+            toast.error("Please enter at least 10 characters in project details.");
             return;
         }
 
         if (form.message.trim().length > 1500) {
-            setNotice({
-                type: "error",
-                message: "Your message cannot exceed 1500 characters.",
-            });
+            toast.error("Your message cannot exceed 1500 characters.");
             return;
         }
 
@@ -527,12 +526,12 @@ export default function ContactPage() {
         );
 
         if (!selectedService) {
-            setNotice({ type: "error", message: "Please select a valid service." });
+            toast.error("Please select a valid service.");
             return;
         }
 
         setSubmitting(true);
-        setNotice({ type: "", message: "" });
+        const toastId = toast.loading("Sending your enquiry...");
 
         try {
             const payload = {
@@ -561,21 +560,25 @@ export default function ContactPage() {
 
             if (!response.ok || result.success === false) {
                 throw new Error(
-                    result.message || "Unable to submit your enquiry. Please try again."
+                    result.message ||
+                    "Unable to submit your enquiry. Please try again."
                 );
             }
 
-            setNotice({
-                type: "success",
-                message: result.message || "Thank you! Your enquiry has been submitted successfully.",
-            });
+            toast.success(
+                result.message ||
+                "Your enquiry has been submitted successfully!",
+                { id: toastId }
+            );
 
             setForm(initialForm);
         } catch (error) {
-            setNotice({
-                type: "error",
-                message: error.message || "Something went wrong. Please try again later.",
-            });
+            console.error("Contact Form Error:", error);
+
+            toast.error(
+                error.message || "Something went wrong. Please try again.",
+                { id: toastId }
+            );
         } finally {
             setSubmitting(false);
         }
@@ -586,7 +589,31 @@ export default function ContactPage() {
 
     return (
         <main className="min-h-screen overflow-hidden bg-[#171615] text-white">
-            {/* Hero */}
+            <Toaster
+                position="top-right"
+                toastOptions={{
+                    duration: 3500,
+                    style: {
+                        background: "#292725",
+                        color: "#fff",
+                        border: "1px solid rgba(255,255,255,0.12)",
+                        fontSize: "13px",
+                    },
+                    success: {
+                        iconTheme: {
+                            primary: "#22c55e",
+                            secondary: "#fff",
+                        },
+                    },
+                    error: {
+                        iconTheme: {
+                            primary: "#ef4444",
+                            secondary: "#fff",
+                        },
+                    },
+                }}
+            />
+
             <section className="relative isolate overflow-hidden border-b border-white/[0.07] bg-[#171615]">
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#171615] via-[#252321] to-[#38251B]" />
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_50%,rgba(255,122,24,0.15),transparent_48%)]" />
@@ -606,7 +633,9 @@ export default function ContactPage() {
 
                         <h1 className="text-[34px] font-black leading-[1.15] tracking-[-0.02em] text-white sm:text-[43px] lg:text-[50px]">
                             Let's Build Something{" "}
-                            <span className="text-[#FF9A50]">Great Together.</span>
+                            <span className="text-[#FF9A50]">
+                                Great Together.
+                            </span>
                         </h1>
 
                         <p className="mt-4 max-w-[570px] text-[13px] leading-[1.85] text-[#D7CEC5] sm:text-[14px]">
@@ -639,8 +668,15 @@ export default function ContactPage() {
                         </div>
 
                         <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/10 pt-4">
-                            {["Expert Guidance", "Quick Response", "Custom Solutions"].map((item) => (
-                                <div key={item} className="flex items-center gap-2 text-[10px] font-medium text-[#D0C6BD]">
+                            {[
+                                "Expert Guidance",
+                                "Quick Response",
+                                "Custom Solutions",
+                            ].map((item) => (
+                                <div
+                                    key={item}
+                                    className="flex items-center gap-2 text-[10px] font-medium text-[#D0C6BD]"
+                                >
                                     <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#FF7A18]/15 text-[#FF9A50]">
                                         <IconCheck size={11} />
                                     </span>
@@ -652,13 +688,11 @@ export default function ContactPage() {
                 </div>
             </section>
 
-            {/* Contact Form Section */}
             <section className="relative overflow-hidden bg-[#1C1B19] px-5 py-9 sm:px-7 sm:py-12 lg:px-10 lg:py-14">
                 <div className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-[#FF7A18]/[0.07] blur-[100px]" />
                 <div className="pointer-events-none absolute -bottom-32 left-0 h-72 w-72 rounded-full bg-[#A95C32]/[0.07] blur-[100px]" />
 
-                <div className="relative mx-auto grid max-w-[1320px] items-start gap-5 lg:grid-cols-[0.78fr_1.22fr] lg:gap-6 px-5 py-10 sm:px-7 sm:py-12 lg:px-10">
-                    {/* Contact Information */}
+                <div className="relative mx-auto grid max-w-[1320px] items-start gap-5 px-0 py-0 lg:grid-cols-[0.78fr_1.22fr] lg:gap-6">
                     <aside className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-[#302B27] via-[#272421] to-[#211F1D] p-5 shadow-[0_25px_70px_rgba(0,0,0,0.25)] sm:p-6">
                         <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#FF7A18]/15 blur-3xl" />
                         <div className="pointer-events-none absolute -bottom-24 -left-16 h-52 w-52 rounded-full bg-[#B85D2A]/10 blur-3xl" />
@@ -719,7 +753,11 @@ export default function ContactPage() {
                                     icon={IconWorld}
                                     title="Website"
                                     value={website}
-                                    href={website.startsWith("http") ? website : `https://${website}`}
+                                    href={
+                                        website.startsWith("http")
+                                            ? website
+                                            : `https://${website}`
+                                    }
                                 />
                             )}
                         </div>
@@ -766,17 +804,16 @@ export default function ContactPage() {
                         </div>
                     </aside>
 
-                    {/* Contact Form */}
                     <div
                         id="contact-form"
-                        className="rounded-xl border border-white/[0.10] bg-[#242322] p-5 shadow-[0_25px_70px_rgba(0,0,0,0.22)] sm:p-6 lg:p-7"
+                        className="min-w-0 rounded-xl border border-white/[0.10] bg-[#242322] p-4 shadow-[0_25px_70px_rgba(0,0,0,0.22)] sm:p-6 lg:p-7"
                     >
                         <div className="mb-5 flex items-start justify-between gap-3">
                             <div>
                                 <span className="text-[10px] font-bold uppercase tracking-[1.5px] text-[#FF9A50]">
                                     Send an Enquiry
                                 </span>
-                                <h2 className="mt-1.5 text-[23px] font-bold tracking-[-0.8px] text-white">
+                                <h2 className="mt-1.5 text-[21px] font-bold tracking-[-0.8px] text-white sm:text-[23px]">
                                     Tell Us About Your Project
                                 </h2>
                                 <p className="mt-1 text-[12px] text-[#B7AAA0]">
@@ -789,33 +826,16 @@ export default function ContactPage() {
                             </span>
                         </div>
 
-                        {notice.message && (
-                            <div
-                                role="alert"
-                                className={`mb-4 flex items-start gap-2.5 rounded-lg border p-3 text-[11px] leading-5 ${
-                                    notice.type === "success"
-                                        ? "border-green-400/20 bg-green-400/10 text-green-300"
-                                        : "border-red-400/20 bg-red-400/10 text-red-300"
-                                }`}
-                            >
-                                {notice.type === "success" ? (
-                                    <IconCheck size={17} className="mt-0.5 shrink-0" />
-                                ) : (
-                                    <IconMessageCircle size={17} className="mt-0.5 shrink-0" />
-                                )}
-                                <span>{notice.message}</span>
-                            </div>
-                        )}
-
                         <form onSubmit={handleSubmit} className="space-y-3.5">
-                            <div className="grid gap-3.5 sm:grid-cols-2">
+                            {/* Name and Email: 50%-50% on mobile */}
+                            <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
                                 <InputGroup icon={IconUser} label="Full Name" required>
                                     <input
                                         type="text"
                                         name="name"
                                         value={form.name}
                                         onChange={handleChange}
-                                        placeholder="Enter your name"
+                                        placeholder="Your name"
                                         autoComplete="name"
                                         maxLength={100}
                                         required
@@ -829,18 +849,21 @@ export default function ContactPage() {
                                         name="email"
                                         value={form.email}
                                         onChange={handleChange}
-                                        placeholder="you@example.com"
+                                        placeholder="Your email"
                                         autoComplete="email"
                                         maxLength={150}
                                         required
                                         className={inputClass}
                                     />
                                 </InputGroup>
+                            </div>
 
-                                <div>
+                            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-3.5">
+                                <div className="min-w-0">
                                     <label className="mb-1.5 block text-[11px] font-semibold text-[#D7CEC5]">
                                         Phone Number <span className="ml-1 text-[#FF9A50]">*</span>
                                     </label>
+
                                     <PhoneField
                                         value={form.phone}
                                         countryCode={form.countryCode}
@@ -852,6 +875,7 @@ export default function ContactPage() {
                                         }
                                         onCountryChange={handleCountryChange}
                                     />
+
                                     <p className="mt-1 text-[9px] text-[#A69B90]">
                                         {selectedCountry.min === selectedCountry.max
                                             ? `${selectedCountry.max} digits required`
@@ -872,23 +896,29 @@ export default function ContactPage() {
                                     />
                                 </InputGroup>
 
-                                <div>
+                                <div className="min-w-0">
                                     <label className="mb-1.5 block text-[11px] font-semibold text-[#D7CEC5]">
                                         Interested Service <span className="ml-1 text-[#FF9A50]">*</span>
                                     </label>
+
                                     <div className="group flex min-h-[45px] items-center rounded-lg border border-white/[0.12] bg-[#242322] transition-all hover:border-white/20 focus-within:border-[#FF9A50]/70 focus-within:ring-[3px] focus-within:ring-[#FF7A18]/10">
                                         <span className="flex h-[45px] w-[42px] shrink-0 items-center justify-center rounded-l-lg bg-white/[0.025] text-[#FF9A50]">
                                             <IconBriefcase size={17} />
                                         </span>
+
                                         <ServiceDropdown
                                             services={services}
                                             value={form.service}
                                             onChange={(value) =>
-                                                setForm((previous) => ({ ...previous, service: value }))
+                                                setForm((previous) => ({
+                                                    ...previous,
+                                                    service: value,
+                                                }))
                                             }
                                             disabled={loading || services.length === 0}
                                         />
                                     </div>
+
                                     {servicesError && (
                                         <p className="mt-1.5 text-[10px] text-red-300">
                                             Unable to load services. Please refresh the page.
@@ -903,14 +933,23 @@ export default function ContactPage() {
                                         onChange={handleChange}
                                         className="h-[45px] min-w-0 flex-1 appearance-none bg-transparent px-3 text-[12px] text-[#E4DCD5] outline-none"
                                     >
-                                        <option className="bg-[#292725]" value="">Select your budget</option>
+                                        <option className="bg-[#292725]" value="">
+                                            Select your budget
+                                        </option>
                                         {budgets.map((budget) => (
-                                            <option className="bg-[#292725]" key={budget} value={budget}>
+                                            <option
+                                                className="bg-[#292725]"
+                                                key={budget}
+                                                value={budget}
+                                            >
                                                 {budget}
                                             </option>
                                         ))}
                                     </select>
-                                    <IconChevronDown size={15} className="mr-3 shrink-0 text-[#A69B90]" />
+                                    <IconChevronDown
+                                        size={15}
+                                        className="mr-3 shrink-0 text-[#A69B90]"
+                                    />
                                 </InputGroup>
                             </div>
 
@@ -948,7 +987,7 @@ export default function ContactPage() {
                                 <button
                                     type="submit"
                                     disabled={submitting || loading || services.length === 0}
-                                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg bg-[#FF7A18] px-6 py-2.5 text-[11px] font-bold text-white shadow-[0_5px_16px_rgba(255,122,24,0.18)] transition hover:-translate-y-0.5 hover:bg-[#FF9345] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-[#FF7A18] px-6 py-2.5 text-[11px] font-bold text-white shadow-[0_5px_16px_rgba(255,122,24,0.18)] transition hover:-translate-y-0.5 hover:bg-[#FF9345] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                                 >
                                     {submitting ? (
                                         <>
@@ -967,8 +1006,6 @@ export default function ContactPage() {
                     </div>
                 </div>
             </section>
-
-          
         </main>
     );
 }
