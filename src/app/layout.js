@@ -1,8 +1,10 @@
 
 import { Montserrat } from "next/font/google";
 import "./globals.css";
+import { Suspense } from "react";
 import MainLayout from "./MainLayout";
-import VisitorTracker from "../app/VisitorTracker";
+import VisitorTracker from "./VisitorTracker";
+
 const montserrat = Montserrat({
     variable: "--font-montserrat",
     subsets: ["latin"],
@@ -88,11 +90,7 @@ export async function generateMetadata() {
         publisher: "GlobalTechNext",
 
         icons: {
-            icon: [
-                {
-                    url: faviconUrl,
-                },
-            ],
+            icon: [{ url: faviconUrl }],
             shortcut: faviconUrl,
             apple: faviconUrl,
         },
@@ -138,6 +136,10 @@ export default function RootLayout({ children }) {
     return (
         <html lang="en" className={montserrat.variable}>
             <body className="min-h-screen font-sans antialiased">
+                <Suspense fallback={null}>
+                    <VisitorTracker />
+                </Suspense>
+
                 <MainLayout>{children}</MainLayout>
             </body>
         </html>
