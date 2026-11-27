@@ -43,8 +43,8 @@ const getToken = () => {
     return cookie
         ? decodeURIComponent(cookie.substring("admin_token=".length))
         : localStorage.getItem("admin_token") ||
-          localStorage.getItem("token") ||
-          "";
+        localStorage.getItem("token") ||
+        "";
 };
 
 const getStoredAdmin = () => {
@@ -107,6 +107,11 @@ const menuItems = [
                 href: "/admin/users",
                 permission: "users.view",
             },
+            {
+                title: "Enquiries",
+                href: "/admin/enquiries",
+                permission: "enquiries.view",
+            },
         ],
     },
     {
@@ -124,11 +129,7 @@ const menuItems = [
                 href: "/admin/categories",
                 permission: "categories.view",
             },
-            {
-                title: "Add Service",
-                href: "/admin/services/create",
-                permission: "services.create",
-            },
+
         ],
     },
     {
@@ -142,9 +143,9 @@ const menuItems = [
                 permission: "settings.general",
             },
             {
-                title: "Website Settings",
-                href: "/admin/settings/website",
-                permission: "settings.website",
+                title: "Visitor Tracking",
+                href: "/admin/visitors",
+                permission: "settings.visitors",
             },
         ],
     },
@@ -153,6 +154,7 @@ const menuItems = [
         icon: IconHelp,
         href: "/admin/support",
         permission: "support",
+
     },
 ];
 
@@ -347,11 +349,10 @@ function Sidebar({
             )}
 
             <aside
-                className={`fixed inset-y-0 left-0 z-50 flex w-[255px] flex-col border-r border-white/[0.07] bg-[#191815] text-white transition-transform duration-300 ${
-                    mobileOpen
-                        ? "translate-x-0"
-                        : "-translate-x-full lg:translate-x-0"
-                }`}
+                className={`fixed inset-y-0 left-0 z-50 flex w-[255px] flex-col border-r border-white/[0.07] bg-[#191815] text-white transition-transform duration-300 ${mobileOpen
+                    ? "translate-x-0"
+                    : "-translate-x-full lg:translate-x-0"
+                    }`}
             >
                 {/* BRAND */}
 
@@ -413,8 +414,8 @@ function Sidebar({
                             const active = item.href
                                 ? isRouteActive(pathname, item.href)
                                 : item.children?.some((child) =>
-                                      isRouteActive(pathname, child.href)
-                                  );
+                                    isRouteActive(pathname, child.href)
+                                );
 
                             const open = expanded === item.title;
 
@@ -424,11 +425,10 @@ function Sidebar({
                                         key={item.title}
                                         href={item.href}
                                         onClick={() => setMobileOpen(false)}
-                                        className={`flex h-10 items-center gap-3 rounded-lg px-3 text-[11px] font-semibold transition-all ${
-                                            active
-                                                ? "bg-[#FF7200] text-white shadow-lg shadow-orange-950/20"
-                                                : "text-white/55 hover:bg-white/[0.07] hover:text-white"
-                                        }`}
+                                        className={`flex h-10 items-center gap-3 rounded-lg px-3 text-[11px] font-semibold transition-all ${active
+                                            ? "bg-[#FF7200] text-white shadow-lg shadow-orange-950/20"
+                                            : "text-white/55 hover:bg-white/[0.07] hover:text-white"
+                                            }`}
                                     >
                                         <Icon size={17} />
                                         <span className="flex-1">
@@ -449,11 +449,10 @@ function Sidebar({
                                             setExpanded(open ? "" : item.title)
                                         }
                                         aria-expanded={open}
-                                        className={`flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-[11px] font-semibold transition-all ${
-                                            active
-                                                ? "bg-white/[0.08] text-white"
-                                                : "text-white/55 hover:bg-white/[0.07] hover:text-white"
-                                        }`}
+                                        className={`flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-[11px] font-semibold transition-all ${active
+                                            ? "bg-white/[0.08] text-white"
+                                            : "text-white/55 hover:bg-white/[0.07] hover:text-white"
+                                            }`}
                                     >
                                         <Icon
                                             size={17}
@@ -466,11 +465,10 @@ function Sidebar({
 
                                         <IconChevronDown
                                             size={14}
-                                            className={`transition-transform ${
-                                                open
-                                                    ? "rotate-180 text-[#FF7200]"
-                                                    : "text-white/40"
-                                            }`}
+                                            className={`transition-transform ${open
+                                                ? "rotate-180 text-[#FF7200]"
+                                                : "text-white/40"
+                                                }`}
                                         />
                                     </button>
 
@@ -490,17 +488,15 @@ function Sidebar({
                                                         onClick={() =>
                                                             setMobileOpen(false)
                                                         }
-                                                        className={`group relative flex min-h-[34px] items-center gap-2 rounded-md px-2.5 text-[10.5px] font-medium transition-all ${
-                                                            childActive
-                                                                ? "bg-[#FF7200]/15 text-[#FF8C35]"
-                                                                : "text-white/45 hover:bg-white/[0.05] hover:text-white/90"
-                                                        }`}
+                                                        className={`group relative flex min-h-[34px] items-center gap-2 rounded-md px-2.5 text-[10.5px] font-medium transition-all ${childActive
+                                                            ? "bg-[#FF7200]/15 text-[#FF8C35]"
+                                                            : "text-white/45 hover:bg-white/[0.05] hover:text-white/90"
+                                                            }`}
                                                     >
-                                                        <span className={`h-1 w-1 shrink-0 rounded-full ${
-                                                            childActive
-                                                                ? "bg-[#FF7200]"
-                                                                : "bg-white/25"
-                                                        }`} />
+                                                        <span className={`h-1 w-1 shrink-0 rounded-full ${childActive
+                                                            ? "bg-[#FF7200]"
+                                                            : "bg-white/25"
+                                                            }`} />
 
                                                         <span className="flex-1">
                                                             {child.title}
@@ -747,11 +743,10 @@ function Header({
                         }}
                         aria-expanded={profileOpen}
                         aria-haspopup="menu"
-                        className={`flex h-10 items-center gap-2 rounded-lg border px-2 transition sm:px-2.5 ${
-                            profileOpen
-                                ? "border-[#FF7200]/30 bg-orange-50"
-                                : "border-transparent hover:border-[#EAE5DE] hover:bg-[#FBFAF7]"
-                        }`}
+                        className={`flex h-10 items-center gap-2 rounded-lg border px-2 transition sm:px-2.5 ${profileOpen
+                            ? "border-[#FF7200]/30 bg-orange-50"
+                            : "border-transparent hover:border-[#EAE5DE] hover:bg-[#FBFAF7]"
+                            }`}
                     >
                         {adminImage ? (
                             <Image
@@ -779,9 +774,8 @@ function Header({
 
                         <IconChevronDown
                             size={14}
-                            className={`hidden text-[#8C857B] transition-transform sm:block ${
-                                profileOpen ? "rotate-180 text-[#FF7200]" : ""
-                            }`}
+                            className={`hidden text-[#8C857B] transition-transform sm:block ${profileOpen ? "rotate-180 text-[#FF7200]" : ""
+                                }`}
                         />
                     </button>
 
@@ -1096,8 +1090,8 @@ export default function AdminLayout({ children }) {
                             Accept: "application/json",
                             ...(token
                                 ? {
-                                      Authorization: `Bearer ${token}`,
-                                  }
+                                    Authorization: `Bearer ${token}`,
+                                }
                                 : {}),
                         },
                         credentials: "include",

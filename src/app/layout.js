@@ -2,7 +2,7 @@
 import { Montserrat } from "next/font/google";
 import "./globals.css";
 import MainLayout from "./MainLayout";
-
+import VisitorTracker from "../app/VisitorTracker";
 const montserrat = Montserrat({
     variable: "--font-montserrat",
     subsets: ["latin"],
