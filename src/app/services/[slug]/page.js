@@ -15,9 +15,7 @@ const SITE_URL = (
 ).replace(/\/+$/, "");
 
 function cleanText(value) {
-    if (typeof value !== "string") {
-        return "";
-    }
+    if (typeof value !== "string") return "";
 
     return value
         .replace(/<[^>]*>/g, " ")
@@ -43,19 +41,15 @@ function getKeywords(service) {
 
     if (Array.isArray(value)) {
         keywords = value
-            .map((item) => {
-                if (typeof item === "string") {
-                    return item.trim();
-                }
-
-                return (
-                    item?.name ||
-                    item?.title ||
-                    item?.label ||
-                    item?.value ||
-                    ""
-                );
-            })
+            .map((item) =>
+                typeof item === "string"
+                    ? item.trim()
+                    : item?.name ||
+                      item?.title ||
+                      item?.label ||
+                      item?.value ||
+                      ""
+            )
             .filter(Boolean);
     } else if (typeof value === "string") {
         keywords = value
@@ -69,25 +63,8 @@ function getKeywords(service) {
         service?.categoryName || service?.categoryId?.name
     );
 
-    if (
-        serviceName &&
-        !keywords.some(
-            (keyword) =>
-                keyword.toLowerCase() === serviceName.toLowerCase()
-        )
-    ) {
-        keywords.unshift(serviceName);
-    }
-
-    if (
-        category &&
-        !keywords.some(
-            (keyword) =>
-                keyword.toLowerCase() === category.toLowerCase()
-        )
-    ) {
-        keywords.push(category);
-    }
+    if (serviceName) keywords.unshift(serviceName);
+    if (category) keywords.push(category);
 
     return [...new Set(keywords)];
 }
@@ -99,22 +76,41 @@ function getServiceDescription(service) {
         cleanText(service?.shortDescription) ||
         cleanText(service?.description) ||
         cleanText(service?.tagline) ||
-        `Explore ${service?.name || "our services"} by GlobalTechNext. Discover our solutions, features and digital services.`
+        `Explore ${service?.name || "our services"} by GlobalTechNext.`
     );
+}
+
+async function getSafeService(slug) {
+    try {
+        return await getServiceBySlug(slug);
+    } catch (error) {
+        console.error("Service API Error:", error.message);
+        return null;
+    }
+}
+
+async function getSafeServices() {
+    try {
+        const result = await getServices();
+        return Array.isArray(result) ? result : [];
+    } catch (error) {
+        console.error("Services API Error:", error.message);
+        return [];
+    }
 }
 
 export async function generateMetadata({ params }) {
     const { slug } = await params;
 
-    const service = await getServiceBySlug(slug);
+    const service = await getSafeService(slug);
 
     if (!service) {
         return {
-            title: "Service Not Found | GlobalTechNext",
-            description: "The requested service could not be found.",
+            title: "Services | GlobalTechNext",
+            description: "Explore digital solutions by GlobalTechNext.",
             robots: {
                 index: false,
-                follow: false,
+                follow: true,
             },
         };
     }
@@ -122,10 +118,9 @@ export async function generateMetadata({ params }) {
     const title =
         cleanText(service.metaTitle) ||
         cleanText(service.seoTitle) ||
-        `${service.name} | GlobalTechNext`;
+        `${cleanText(service.name)} | GlobalTechNext`;
 
     const description = getServiceDescription(service);
-
     const keywords = getKeywords(service);
 
     const image = getImageUrl(
@@ -137,11 +132,9 @@ export async function generateMetadata({ params }) {
 
     const canonical =
         cleanText(service.canonicalUrl) ||
-        `${SITE_URL}/services/${service.slug}`;
+        `${SITE_URL}/services/${encodeURIComponent(slug)}`;
 
-    const ogTitle =
-        cleanText(service.ogTitle) || title;
-
+    const ogTitle = cleanText(service.ogTitle) || title;
     const ogDescription =
         cleanText(service.ogDescription) || description;
 
@@ -161,12 +154,7 @@ export async function generateMetadata({ params }) {
             siteName: "GlobalTechNext",
             type: "website",
             images: image
-                ? [
-                    {
-                        url: image,
-                        alt: service.name || title,
-                    },
-                ]
+                ? [{ url: image, alt: service.name || title }]
                 : [],
         },
 
@@ -188,8 +176,8 @@ async function ServicePageContent({ params }) {
     const { slug } = await params;
 
     const [service, services] = await Promise.all([
-        getServiceBySlug(slug),
-        getServices(),
+        getSafeService(slug),
+        getSafeServices(),
     ]);
 
     if (!service) {

@@ -7,11 +7,12 @@ import { usePathname } from "next/navigation";
 import Footer from "./layouts/footer";
 import Header from "./layouts/header";
 
-export default function MainLayout({ children }) {
+function MainLayoutContent({ children }) {
     const pathname = usePathname();
 
     const isAdminRoute =
-        pathname === "/admin" || pathname.startsWith("/admin/");
+        pathname === "/admin" ||
+        pathname.startsWith("/admin/");
 
     if (isAdminRoute) {
         return (
@@ -23,17 +24,27 @@ export default function MainLayout({ children }) {
 
     return (
         <div className="min-h-screen flex flex-col bg-white">
-            <Suspense fallback={<div className="min-h-[80px] bg-white" />}>
-                <Header />
-            </Suspense>
+            <Header />
 
             <main className="flex-1 w-full">
                 {children}
             </main>
 
-            <Suspense fallback={<div className="min-h-[100px] bg-white" />}>
-                <Footer />
-            </Suspense>
+            <Footer />
         </div>
+    );
+}
+
+export default function MainLayout({ children }) {
+    return (
+        <Suspense
+            fallback={
+                <div className="min-h-screen w-full bg-white" />
+            }
+        >
+            <MainLayoutContent>
+                {children}
+            </MainLayoutContent>
+        </Suspense>
     );
 }
