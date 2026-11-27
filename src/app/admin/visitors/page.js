@@ -9,21 +9,16 @@ import Swal from "sweetalert2";
 import {
     IconActivity,
     IconAlertCircle,
-    IconChartBar,
-    IconClock,
     IconDeviceDesktop,
     IconDeviceMobile,
     IconEye,
-    IconGlobe,
     IconLink,
     IconMapPin,
     IconRefresh,
     IconTrash,
     IconWorld,
+    IconTag,
     IconTargetArrow,
-    IconBrandGoogle,
-    IconUsers,
-    IconTrendingUp,
 } from "@tabler/icons-react";
 
 import DataTable from "../DataTable";
@@ -57,11 +52,6 @@ const initialAnalytics = {
     topPages: [],
     dailyVisits: [],
     recentVisitors: [],
-    trafficSources: [],
-    sourceTypes: [],
-    campaigns: [],
-    firstTouchSources: [],
-    lastTouchSources: [],
 };
 
 const formatDateTime = (value) => {
@@ -97,153 +87,95 @@ const getActivityStyle = (type) =>
         ? "border-green-200 bg-green-50 text-green-700"
         : "border-[#E8D8F4] bg-[#F8F0FF] text-[#7518B8]";
 
-const numberFormat = (value) =>
-    Number(value || 0).toLocaleString("en-IN");
-
-const getSourceColor = (source = "") => {
-    const value = String(source).toLowerCase();
-
-    if (value.includes("google") || value.includes("organic")) {
-        return {
-            bg: "bg-green-50",
-            text: "text-green-700",
-            bar: "bg-green-500",
-        };
-    }
-
-    if (value.includes("social") || value.includes("facebook") || value.includes("instagram")) {
-        return {
-            bg: "bg-blue-50",
-            text: "text-blue-700",
-            bar: "bg-blue-500",
-        };
-    }
-
-    if (value.includes("referral")) {
-        return {
-            bg: "bg-purple-50",
-            text: "text-purple-700",
-            bar: "bg-purple-500",
-        };
-    }
-
-    if (value.includes("paid") || value.includes("campaign")) {
-        return {
-            bg: "bg-orange-50",
-            text: "text-orange-700",
-            bar: "bg-orange-500",
-        };
-    }
-
-    return {
-        bg: "bg-[#F5F2ED]",
-        text: "text-[#756D62]",
-        bar: "bg-[#A09689]",
-    };
-};
-
-const getSourceName = (source) => {
-    if (!source) return "Direct";
-
-    return String(source)
-        .replace(/_/g, " ")
-        .replace(/\b\w/g, (char) => char.toUpperCase());
-};
+const getUtmValue = (visitor, field) =>
+    visitor[field] ||
+    visitor.lastTouch?.[field] ||
+    visitor.firstTouch?.[field] ||
+    "";
 
 const getTrafficSource = (visitor) =>
     visitor.trafficSource ||
     visitor.lastTouch?.source ||
-    visitor.source ||
+    visitor.firstTouch?.source ||
     "Direct";
 
-const getSourceType = (visitor) =>
-    visitor.sourceType ||
-    visitor.lastTouch?.sourceType ||
-    "Direct";
+const getSourceColor = (source = "") => {
+    const value = String(source).toLowerCase();
 
-const getCampaign = (visitor) =>
-    visitor.utmCampaign ||
-    visitor.lastTouch?.utmCampaign ||
-    "—";
-
-const getArray = (value) => {
-    if (Array.isArray(value)) return value;
-
-    if (Array.isArray(value?.data)) return value.data;
-
-    if (Array.isArray(value?.results)) return value.results;
-
-    return [];
-};
-
-function AnalyticsBar({ items = [], labelKey = "source", emptyText = "No data available." }) {
-    const maxValue = Math.max(
-        1,
-        ...items.map((item) => Number(item.visits || item.count || 0))
-    );
-
-    if (!items.length) {
-        return (
-            <div className="flex min-h-[120px] items-center justify-center rounded-lg border border-dashed border-[#EAE5DD] bg-[#FCFBF9] px-4">
-                <p className="text-[10px] text-[#A09689]">
-                    {emptyText}
-                </p>
-            </div>
-        );
+    if (
+        value.includes("google") ||
+        value.includes("organic")
+    ) {
+        return "border-green-200 bg-green-50 text-green-700";
     }
 
-    return (
-        <div className="space-y-4">
-            {items.map((item, index) => {
-                const name = item[labelKey] || item.name || item._id || "Unknown";
-                const visits = Number(item.visits || item.count || 0);
-                const percentage = (visits / maxValue) * 100;
-                const color = getSourceColor(name);
+    if (
+        value.includes("instagram") ||
+        value.includes("facebook") ||
+        value.includes("linkedin") ||
+        value.includes("social") ||
+        value === "ig" ||
+        value === "fb"
+    ) {
+        return "border-blue-200 bg-blue-50 text-blue-700";
+    }
 
-                return (
-                    <div key={`${name}-${index}`}>
-                        <div className="mb-1.5 flex items-center justify-between gap-3">
-                            <div className="flex min-w-0 items-center gap-2">
-                                <span className={`h-2 w-2 shrink-0 rounded-full ${color.bar}`} />
+    if (
+        value.includes("paid") ||
+        value.includes("campaign")
+    ) {
+        return "border-orange-200 bg-orange-50 text-orange-700";
+    }
 
-                                <span className="truncate text-[10px] font-semibold text-[#4E473F]">
-                                    {getSourceName(name)}
-                                </span>
-                            </div>
+    if (value.includes("referral")) {
+        return "border-purple-200 bg-purple-50 text-purple-700";
+    }
 
-                            <span className="shrink-0 text-[10px] font-bold tabular-nums text-[#39332C]">
-                                {numberFormat(visits)}
-                            </span>
-                        </div>
+    return "border-[#EAE3DA] bg-[#FAF9F6] text-[#756D62]";
+};
 
-                        <div className="h-2 overflow-hidden rounded-full bg-[#F1EEE9]">
-                            <div
-                                className={`h-full rounded-full transition-all duration-500 ${color.bar}`}
-                                style={{ width: `${Math.max(2, percentage)}%` }}
-                            />
-                        </div>
+const getSourceName = (source = "") => {
+    const value = String(source).toLowerCase();
 
-                        {item.uniqueSessions !== undefined && (
-                            <p className="mt-1 text-right text-[9px] text-[#A09689]">
-                                {numberFormat(item.uniqueSessions)} unique sessions
-                            </p>
-                        )}
-                    </div>
-                );
-            })}
-        </div>
-    );
-}
+    const names = {
+        ig: "Instagram",
+        instagram: "Instagram",
+        fb: "Facebook",
+        facebook: "Facebook",
+        linkedin: "LinkedIn",
+        google: "Google",
+        direct: "Direct",
+        referral: "Referral",
+        social: "Social",
+    };
 
-function SourceBadge({ source }) {
-    const color = getSourceColor(source);
+    return names[value] ||
+        String(source)
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, (char) => char.toUpperCase());
+};
 
-    return (
-        <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[9px] font-semibold ${color.bg} ${color.text}`}>
-            {getSourceName(source)}
+const SourceBadge = ({ value }) => (
+    <span
+        className={`inline-flex max-w-[150px] items-center rounded-full border px-2.5 py-1 text-[9px] font-semibold ${getSourceColor(value)}`}
+        title={value || "Not available"}
+    >
+        <span className="truncate">
+            {getSourceName(value || "—")}
         </span>
-    );
-}
+    </span>
+);
+
+const UTMCell = ({ value, fallback = "—" }) => (
+    <div
+        className="min-w-[110px] max-w-[180px]"
+        title={value || fallback}
+    >
+        <span className="block truncate text-[10px] font-medium text-[#554D43]">
+            {value || fallback}
+        </span>
+    </div>
+);
 
 export default function VisitorDashboard() {
     const router = useRouter();
@@ -339,9 +271,13 @@ export default function VisitorDashboard() {
             logsResult.logs ||
             [];
 
-        setVisitors(
-            getArray(logsData?.visitors || logsData)
-        );
+        const records = Array.isArray(logsData)
+            ? logsData
+            : Array.isArray(logsData.visitors)
+                ? logsData.visitors
+                : [];
+
+        setVisitors(records);
     }, [days, request]);
 
     const loadDashboard = useCallback(async () => {
@@ -524,38 +460,45 @@ export default function VisitorDashboard() {
                 accessorKey: "trafficSource",
                 header: "Traffic Source",
                 cell: ({ row }) => (
-                    <div className="min-w-[115px] space-y-1">
-                        <SourceBadge source={getTrafficSource(row.original)} />
-
-                        <p className="text-[9px] text-[#A09689]">
-                            {getSourceType(row.original)}
-                        </p>
+                    <div className="min-w-[110px]">
+                        <SourceBadge value={getTrafficSource(row.original)} />
                     </div>
                 ),
             },
             {
+                accessorKey: "utmSource",
+                header: "UTM Source",
+                cell: ({ row }) => (
+                    <UTMCell value={getUtmValue(row.original, "utmSource")} />
+                ),
+            },
+            {
+                accessorKey: "utmMedium",
+                header: "UTM Medium",
+                cell: ({ row }) => (
+                    <UTMCell value={getUtmValue(row.original, "utmMedium")} />
+                ),
+            },
+            {
                 accessorKey: "utmCampaign",
-                header: "Campaign",
-                cell: ({ row }) => {
-                    const campaign = getCampaign(row.original);
-
-                    return (
-                        <div className="min-w-[120px] max-w-[180px]">
-                            <p
-                                className="truncate text-[10px] font-medium text-[#4E473F]"
-                                title={campaign}
-                            >
-                                {campaign}
-                            </p>
-
-                            <p className="mt-1 truncate text-[9px] text-[#A09689]">
-                                {row.original.utmMedium ||
-                                    row.original.lastTouch?.utmMedium ||
-                                    "No medium"}
-                            </p>
-                        </div>
-                    );
-                },
+                header: "UTM Campaign",
+                cell: ({ row }) => (
+                    <UTMCell value={getUtmValue(row.original, "utmCampaign")} />
+                ),
+            },
+            {
+                accessorKey: "utmTerm",
+                header: "UTM Term",
+                cell: ({ row }) => (
+                    <UTMCell value={getUtmValue(row.original, "utmTerm")} />
+                ),
+            },
+            {
+                accessorKey: "utmContent",
+                header: "UTM Content",
+                cell: ({ row }) => (
+                    <UTMCell value={getUtmValue(row.original, "utmContent")} />
+                ),
             },
             {
                 accessorKey: "country",
@@ -622,6 +565,17 @@ export default function VisitorDashboard() {
                 ),
             },
             {
+                accessorKey: "eventType",
+                header: "Activity",
+                cell: ({ row }) => (
+                    <span
+                        className={`inline-flex whitespace-nowrap rounded-full border px-2.5 py-1 text-[9px] font-semibold ${getActivityStyle(row.original.eventType)}`}
+                    >
+                        {getActivity(row.original.eventType)}
+                    </span>
+                ),
+            },
+            {
                 accessorKey: "timestamp",
                 header: "Visited At",
                 cell: ({ row }) => (
@@ -666,8 +620,11 @@ export default function VisitorDashboard() {
             { header: "UTM Campaign", accessor: "utmCampaign" },
             { header: "UTM Term", accessor: "utmTerm" },
             { header: "UTM Content", accessor: "utmContent" },
-            { header: "First Touch", accessor: "firstTouch.source" },
-            { header: "Last Touch", accessor: "lastTouch.source" },
+            { header: "First Touch Source", accessor: "firstTouch.source" },
+            { header: "First Touch Type", accessor: "firstTouch.sourceType" },
+            { header: "Last Touch Source", accessor: "lastTouch.source" },
+            { header: "Last Touch Type", accessor: "lastTouch.sourceType" },
+            { header: "Method", accessor: "method" },
             { header: "Country", accessor: "country" },
             { header: "Region", accessor: "region" },
             { header: "City", accessor: "city" },
@@ -683,17 +640,6 @@ export default function VisitorDashboard() {
         []
     );
 
-    const trafficSources = getArray(analytics.trafficSources);
-    const sourceTypes = getArray(analytics.sourceTypes);
-    const campaigns = getArray(analytics.campaigns);
-    const firstTouchSources = getArray(analytics.firstTouchSources);
-    const lastTouchSources = getArray(analytics.lastTouchSources);
-
-    const totalSourceVisits = trafficSources.reduce(
-        (total, item) => total + Number(item.visits || 0),
-        0
-    );
-
     const pageVisits = visitors.filter(
         (item) => item.eventType === "page"
     ).length;
@@ -705,7 +651,6 @@ export default function VisitorDashboard() {
     return (
         <div className="space-y-5 p-4 sm:p-5 lg:p-6">
 
-            {/* Header */}
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div className="flex items-center gap-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#FFE3CF] bg-[#FFF0E5] text-[#FF7200]">
@@ -718,7 +663,7 @@ export default function VisitorDashboard() {
                         </h1>
 
                         <p className="mt-0.5 text-[10px] text-[#8A8378]">
-                            Monitor visitors, traffic sources, campaigns and website activity.
+                            Monitor website visitors, UTM tracking and visitor activity.
                         </p>
                     </div>
                 </div>
@@ -751,7 +696,6 @@ export default function VisitorDashboard() {
                 </div>
             </div>
 
-            {/* Error */}
             {error && (
                 <div className="flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
                     <div className="flex items-center gap-2 text-red-600">
@@ -769,7 +713,6 @@ export default function VisitorDashboard() {
                 </div>
             )}
 
-            {/* Statistics */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {[
                     {
@@ -787,17 +730,17 @@ export default function VisitorDashboard() {
                         color: "bg-blue-50 text-blue-600",
                     },
                     {
-                        title: "Traffic Sources",
-                        value: trafficSources.length,
-                        subtitle: "Detected source categories",
-                        icon: <IconTargetArrow size={18} />,
+                        title: "API Requests",
+                        value: analytics.apiHits,
+                        subtitle: "Historical API activity",
+                        icon: <IconActivity size={18} />,
                         color: "bg-purple-50 text-purple-700",
                     },
                     {
                         title: "Countries",
                         value: analytics.countriesCount,
                         subtitle: "Detected visitor countries",
-                        icon: <IconGlobe size={18} />,
+                        icon: <IconTag size={18} />,
                         color: "bg-green-50 text-green-700",
                     },
                 ].map((item) => (
@@ -814,7 +757,7 @@ export default function VisitorDashboard() {
                                 <p className="mt-1 text-[21px] font-bold tracking-tight text-[#28231D]">
                                     {loading
                                         ? "—"
-                                        : numberFormat(item.value)}
+                                        : Number(item.value || 0).toLocaleString("en-IN")}
                                 </p>
                             </div>
 
@@ -830,339 +773,9 @@ export default function VisitorDashboard() {
                 ))}
             </div>
 
-            {/* Traffic Sources */}
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-
-                <div className="rounded-xl border border-[#EAE5DD] bg-white p-4 sm:p-5">
-                    <div className="mb-5 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2.5">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FFF0E5] text-[#FF7200]">
-                                <IconChartBar size={18} />
-                            </div>
-
-                            <div>
-                                <h2 className="text-[12px] font-bold text-[#29251F]">
-                                    Traffic Sources
-                                </h2>
-
-                                <p className="mt-0.5 text-[9px] text-[#A09689]">
-                                    Where your website visitors come from
-                                </p>
-                            </div>
-                        </div>
-
-                        <span className="rounded-full bg-[#FFF8F3] px-2.5 py-1 text-[9px] font-bold text-[#FF7200]">
-                            {numberFormat(totalSourceVisits)} Visits
-                        </span>
-                    </div>
-
-                    {loading ? (
-                        <div className="h-[150px] animate-pulse rounded-lg bg-[#F5F2ED]" />
-                    ) : (
-                        <AnalyticsBar
-                            items={trafficSources}
-                            labelKey="source"
-                            emptyText="No traffic source data available yet."
-                        />
-                    )}
-                </div>
-
-                <div className="rounded-xl border border-[#EAE5DD] bg-white p-4 sm:p-5">
-                    <div className="mb-5 flex items-center gap-2.5">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                            <IconTrendingUp size={18} />
-                        </div>
-
-                        <div>
-                            <h2 className="text-[12px] font-bold text-[#29251F]">
-                                Source Types
-                            </h2>
-
-                            <p className="mt-0.5 text-[9px] text-[#A09689]">
-                                Organic, paid, social and other channels
-                            </p>
-                        </div>
-                    </div>
-
-                    {loading ? (
-                        <div className="h-[150px] animate-pulse rounded-lg bg-[#F5F2ED]" />
-                    ) : (
-                        <AnalyticsBar
-                            items={sourceTypes}
-                            labelKey="sourceType"
-                            emptyText="No source type data available yet."
-                        />
-                    )}
-                </div>
-            </div>
-
-            {/* First Touch and Last Touch */}
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-
-                <div className="rounded-xl border border-[#EAE5DD] bg-white p-4 sm:p-5">
-                    <div className="mb-5 flex items-center gap-2.5">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-green-50 text-green-700">
-                            <IconUsers size={18} />
-                        </div>
-
-                        <div>
-                            <h2 className="text-[12px] font-bold text-[#29251F]">
-                                First Touch Attribution
-                            </h2>
-
-                            <p className="mt-0.5 text-[9px] text-[#A09689]">
-                                Original source through which visitors arrived
-                            </p>
-                        </div>
-                    </div>
-
-                    {loading ? (
-                        <div className="h-[130px] animate-pulse rounded-lg bg-[#F5F2ED]" />
-                    ) : (
-                        <AnalyticsBar
-                            items={firstTouchSources}
-                            labelKey="source"
-                            emptyText="No first touch attribution data available."
-                        />
-                    )}
-                </div>
-
-                <div className="rounded-xl border border-[#EAE5DD] bg-white p-4 sm:p-5">
-                    <div className="mb-5 flex items-center gap-2.5">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-50 text-purple-700">
-                            <IconTargetArrow size={18} />
-                        </div>
-
-                        <div>
-                            <h2 className="text-[12px] font-bold text-[#29251F]">
-                                Last Touch Attribution
-                            </h2>
-
-                            <p className="mt-0.5 text-[9px] text-[#A09689]">
-                                Most recent attributed source
-                            </p>
-                        </div>
-                    </div>
-
-                    {loading ? (
-                        <div className="h-[130px] animate-pulse rounded-lg bg-[#F5F2ED]" />
-                    ) : (
-                        <AnalyticsBar
-                            items={lastTouchSources}
-                            labelKey="source"
-                            emptyText="No last touch attribution data available."
-                        />
-                    )}
-                </div>
-            </div>
-
-            {/* UTM Campaigns */}
-            <div className="overflow-hidden rounded-xl border border-[#EAE5DD] bg-white">
-                <div className="flex flex-col justify-between gap-2 border-b border-[#F0ECE6] px-4 py-4 sm:flex-row sm:items-center sm:px-5">
-                    <div className="flex items-center gap-2.5">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FFF0E5] text-[#FF7200]">
-                            <IconTargetArrow size={18} />
-                        </div>
-
-                        <div>
-                            <h2 className="text-[12px] font-bold text-[#29251F]">
-                                UTM Campaign Performance
-                            </h2>
-
-                            <p className="mt-0.5 text-[9px] text-[#A09689]">
-                                Track your marketing campaigns and their visits
-                            </p>
-                        </div>
-                    </div>
-
-                    <span className="text-[9px] font-semibold text-[#8E857A]">
-                        {campaigns.length} Campaigns
-                    </span>
-                </div>
-
-                <div className="overflow-x-auto">
-                    <table className="w-full min-w-[650px] text-left">
-                        <thead>
-                            <tr className="border-b border-[#F0ECE6] bg-[#FCFBF9]">
-                                {["Campaign", "Source", "Medium", "Visits", "Unique Sessions"].map((heading) => (
-                                    <th
-                                        key={heading}
-                                        className="px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#958B7F]"
-                                    >
-                                        {heading}
-                                    </th>
-                                ))}
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {loading ? (
-                                <tr>
-                                    <td colSpan={5} className="px-4 py-8 text-center text-[10px] text-[#A09689]">
-                                        Loading campaigns...
-                                    </td>
-                                </tr>
-                            ) : campaigns.length ? (
-                                campaigns.map((campaign, index) => (
-                                    <tr
-                                        key={`${campaign.campaign || campaign._id || index}`}
-                                        className="border-b border-[#F4F1EC] last:border-0 hover:bg-[#FCFBF9]"
-                                    >
-                                        <td className="px-4 py-3">
-                                            <p className="text-[10px] font-semibold text-[#39332C]">
-                                                {campaign.campaign || campaign.utmCampaign || "Unnamed Campaign"}
-                                            </p>
-                                        </td>
-
-                                        <td className="px-4 py-3">
-                                            <SourceBadge source={campaign.source || "Unknown"} />
-                                        </td>
-
-                                        <td className="px-4 py-3">
-                                            <span className="text-[10px] text-[#756D62]">
-                                                {campaign.medium || "—"}
-                                            </span>
-                                        </td>
-
-                                        <td className="px-4 py-3">
-                                            <span className="text-[10px] font-bold tabular-nums text-[#39332C]">
-                                                {numberFormat(campaign.visits)}
-                                            </span>
-                                        </td>
-
-                                        <td className="px-4 py-3">
-                                            <span className="text-[10px] text-[#756D62]">
-                                                {numberFormat(campaign.uniqueSessions)}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                ))
-                            ) : (
-                                <tr>
-                                    <td colSpan={5} className="px-4 py-9 text-center">
-                                        <IconTargetArrow size={22} className="mx-auto mb-2 text-[#C1B8AD]" />
-
-                                        <p className="text-[10px] font-semibold text-[#756D62]">
-                                            No UTM campaigns found
-                                        </p>
-
-                                        <p className="mt-1 text-[9px] text-[#A09689]">
-                                            Campaign data will appear when visitors arrive using UTM links.
-                                        </p>
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            {/* Popular Pages */}
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-
-                <div className="rounded-xl border border-[#EAE5DD] bg-white p-4 sm:p-5">
-                    <div className="mb-4 flex items-center gap-2.5">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                            <IconEye size={18} />
-                        </div>
-
-                        <div>
-                            <h2 className="text-[12px] font-bold text-[#29251F]">
-                                Popular Pages
-                            </h2>
-
-                            <p className="mt-0.5 text-[9px] text-[#A09689]">
-                                Most visited website pages
-                            </p>
-                        </div>
-                    </div>
-
-                    {analytics.topPages?.length ? (
-                        <div className="space-y-3">
-                            {analytics.topPages.slice(0, 7).map((page, index) => (
-                                <div key={`${page.url}-${index}`} className="flex items-center justify-between gap-3">
-                                    <div className="flex min-w-0 items-center gap-2">
-                                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#F5F2ED] text-[9px] font-bold text-[#756D62]">
-                                            {index + 1}
-                                        </span>
-
-                                        <span className="truncate text-[10px] text-[#4E473F]" title={page.url}>
-                                            {page.url || "Unknown"}
-                                        </span>
-                                    </div>
-
-                                    <span className="shrink-0 text-[10px] font-bold text-[#39332C]">
-                                        {numberFormat(page.visits)}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <p className="py-8 text-center text-[10px] text-[#A09689]">
-                            No popular pages available.
-                        </p>
-                    )}
-                </div>
-
-                <div className="rounded-xl border border-[#EAE5DD] bg-white p-4 sm:p-5">
-                    <div className="mb-4 flex items-center gap-2.5">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-green-50 text-green-700">
-                            <IconClock size={18} />
-                        </div>
-
-                        <div>
-                            <h2 className="text-[12px] font-bold text-[#29251F]">
-                                Recent Activity
-                            </h2>
-
-                            <p className="mt-0.5 text-[9px] text-[#A09689]">
-                                Latest website visitor activity
-                            </p>
-                        </div>
-                    </div>
-
-                    {analytics.recentVisitors?.length ? (
-                        <div className="space-y-3">
-                            {analytics.recentVisitors.slice(0, 6).map((visitor, index) => (
-                                <div key={visitor._id || index} className="flex items-center justify-between gap-3 border-b border-[#F4F1EC] pb-2.5 last:border-0 last:pb-0">
-                                    <div className="flex min-w-0 items-center gap-2">
-                                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FFF0E5] text-[#FF7200]">
-                                            <IconWorld size={14} />
-                                        </div>
-
-                                        <div className="min-w-0">
-                                            <p className="truncate text-[10px] font-semibold text-[#4E473F]">
-                                                {visitor.ip || "Unknown IP"}
-                                            </p>
-
-                                            <p className="truncate text-[9px] text-[#A09689]">
-                                                {visitor.url || "Unknown page"}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div className="shrink-0 text-right">
-                                        <SourceBadge source={getTrafficSource(visitor)} />
-
-                                        <p className="mt-1 text-[8px] text-[#A09689]">
-                                            {formatDateTime(visitor.timestamp || visitor.createdAt)}
-                                        </p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <p className="py-8 text-center text-[10px] text-[#A09689]">
-                            No recent activity available.
-                        </p>
-                    )}
-                </div>
-            </div>
-
-            {/* Visitor Table */}
             <DataTable
                 title="All Visitor Records"
-                description="View visitor IP, traffic source, campaign, location, device and browser details."
+                description="View visitor details, traffic source, UTM parameters, device and location."
                 columns={columns}
                 data={visitors}
                 loading={loading}
@@ -1170,7 +783,7 @@ export default function VisitorDashboard() {
                 filterOptions={[
                     { label: "Page Visits", value: "page" },
                 ]}
-                searchPlaceholder="Search IP, URL, source, campaign, country..."
+                searchPlaceholder="Search IP, URL, UTM source, medium, campaign..."
                 exportFileName="globaltechnext-visitor-logs"
                 exportColumns={exportColumns}
                 defaultPageSize={10}
@@ -1180,7 +793,6 @@ export default function VisitorDashboard() {
                 emptyMessage="No visitor records found."
             />
 
-            {/* Footer */}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#EAE5DD] bg-white px-4 py-3">
                 <div className="flex items-center gap-2 text-[#8E857A]">
                     <IconActivity size={15} />
